@@ -21,7 +21,7 @@ export default function RAGChatbot() {
     setIsLoading(true);
 
     try {
-      const response = await fetch('http://localhost:5000/api/v1/ask', {
+      const response = await fetch('https://hvac-backend.azurewebsites.net/api/v1/ask', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -145,7 +145,7 @@ export default function RAGChatbot() {
                               .trim();
                             
                             // If content is too short or looks like metadata, show a generic message
-                            if (cleanContent.length < 50 || cleanContent.includes('metadata_') || cleanContent.includes('©')) {
+                            if (cleanContent.length < 50 || cleanContent.includes('metadata_') || cleanContent.includes('Â©')) {
                               cleanContent = "Source document contains technical specifications and product information.";
                             }
                             
@@ -256,4 +256,5 @@ export default function RAGChatbot() {
       </div>
     </div>
   );
+
 }
