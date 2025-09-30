@@ -28,7 +28,7 @@ export default function RAGChatbot() {
         },
         body: JSON.stringify({
           question: question.trim(),
-          top_k: 3
+          top_k: 6
         })
       });
 
@@ -258,3 +258,4 @@ export default function RAGChatbot() {
   );
 
 }
+
