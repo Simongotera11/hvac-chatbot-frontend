@@ -225,7 +225,7 @@ export default function RAGChatbot() {
                 </button>
               </div>
               <p className="text-xs text-gray-500">
-                ?? Try asking: "What is hot gas bypass used for?" or "How does a heat pump work?"
+                ?? Try asking: "What is hot gas bypass used for?" or "What does the Cycle-LOC™ board (CS) monitor?"
               </p>
             </div>
           ) : (
@@ -258,4 +258,5 @@ export default function RAGChatbot() {
   );
 
 }
+
 
