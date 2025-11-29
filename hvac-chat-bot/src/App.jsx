@@ -1,9 +1,9 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
-import ProtectedRoute from 'components/Auth/ProtectedRoute';
-import Login from 'components/Auth/Login';
-import Register from 'components/Auth/Register';
-import ChatInterface from 'components/Chat/ChatInterface';
+import ProtectedRoute from './components/auth/ProtectedRoute';
+import Login from './components/auth/Login';
+import Register from './components/auth/Register';
+import ChatInterface from './components/chat/ChatInterface';
 
 export default function App() {
   return (
