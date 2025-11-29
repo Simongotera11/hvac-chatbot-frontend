@@ -1,4 +1,4 @@
-const API_BASE_URL = 'http://localhost:5000/api/v1';
+const API_BASE_URL = 'https://hvac-backend.azurewebsites.net/api/v1';
 
 class ApiService {
   getAuthHeaders() {
