@@ -16,3 +16,4 @@ yarn-error.log*
 .next/
 out/
 public/static/
+.env.local

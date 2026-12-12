@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Lock, Mail, AlertCircle } from 'lucide-react';
 import api from '../../services/api';
-import { useAuth } from '../../context/AuthContext';
+import { useAuth } from '../../context/useAuth';
 
 export default function Login() {
   const [email, setEmail] = useState('');
@@ -10,6 +10,7 @@ export default function Login() {
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const navigate = useNavigate();
+  const [params] = useSearchParams();
   const { login } = useAuth();
 
   const handleSubmit = async (e) => {
@@ -20,7 +21,8 @@ export default function Login() {
     try {
       const response = await api.login(email, password);
       login(response.access_token);
-      navigate('/chat');
+      const next = params.get('next') || '';
+      navigate(/^\/manual\/[a-f0-9-]{36}\/\d+$/i.test(next) ? next : '/chat', { replace: true });
     } catch (err) {
       setError(err.message || 'Invalid email or password');
     } finally {

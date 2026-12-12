@@ -27,32 +27,8 @@ A React-based chat interface for the HVAC Assistant AI system with authenticatio
 
 ## Configuration
 
-1. **Update API endpoint** (if your backend is not on localhost:5000):
-   
-   Open `src/services/api.js` and update:
-   ```javascript
-   const API_BASE_URL = 'http://localhost:5000/api/v1';
-   ```
+The Vite development server proxies `/api` to the local backend at `http://127.0.0.1:5000`. Production builds use `https://hvac-backend.azurewebsites.net/api/v1`. Both modes select the endpoint automatically.
 
-2. **Ensure Tailwind CSS is configured** (see `tailwind.config.js`):
-   ```javascript
-   export default {
-     content: [
-       "./src/**/*.{js,jsx,ts,tsx}",
-     ],
-     theme: {
-       extend: {},
-     },
-     plugins: [],
-   }
-   ```
-
-3. **Verify `src/index.css` includes Tailwind:**
-   ```css
-   @tailwind base;
-   @tailwind components;
-   @tailwind utilities;
-   ```
 
 ## Running the App
 

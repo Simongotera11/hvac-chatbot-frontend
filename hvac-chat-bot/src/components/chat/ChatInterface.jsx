@@ -1,7 +1,8 @@
+import AnswerSources, { AnswerText } from './AnswerSources';
 import { useState, useEffect, useRef } from 'react';
 import { Bot, Send, Loader2, Plus, MessageSquare, Trash2, LogOut } from 'lucide-react';
 import api from '../../services/api';
-import { useAuth } from '../../context/AuthContext';
+import { useAuth } from '../../context/useAuth';
 
 export default function ChatInterface() {
   const [sessions, setSessions] = useState([]);
@@ -209,20 +210,11 @@ export default function ChatInterface() {
                     : 'bg-white border border-gray-200'
                 }`}
               >
-                <p className="text-sm whitespace-pre-wrap">{message.content}</p>
+                <p className="text-sm whitespace-pre-wrap">{message.role === 'assistant'
+                  ? <AnswerText answer={message.content} sources={message.sources} />
+                  : message.content}</p>
                 
-                {message.sources && message.sources.length > 0 && (
-                  <div className="mt-3 pt-3 border-t border-gray-200">
-                    <p className="text-xs font-medium text-gray-600 mb-2">
-                      Sources ({message.num_sources}):
-                    </p>
-                    {message.sources.map((source, idx) => (
-                      <div key={idx} className="text-xs text-gray-700 mb-2">
-                        {source.content.substring(0, 150)}...
-                      </div>
-                    ))}
-                  </div>
-                )}
+                <AnswerSources answer={message.content} sources={message.sources} />
 
                 {message.cost_usd && (
                   <div className="mt-2 text-xs text-gray-500">

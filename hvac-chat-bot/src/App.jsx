@@ -3,6 +3,7 @@ import { AuthProvider } from './context/AuthContext';
 import ProtectedRoute from './components/auth/ProtectedRoute';
 import Login from './components/auth/Login';
 import Register from './components/auth/Register';
+import ManualRedirect from './components/chat/ManualRedirect';
 import ChatInterface from './components/chat/ChatInterface';
 
 export default function App() {
@@ -10,6 +11,7 @@ export default function App() {
     <AuthProvider>
       <BrowserRouter>
         <Routes>
+          <Route path="/manual/:messageId/:sourceId" element={<ManualRedirect />} />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
           <Route

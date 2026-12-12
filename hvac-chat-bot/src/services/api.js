@@ -1,4 +1,6 @@
-const API_BASE_URL = 'https://hvac-backend.azurewebsites.net/api/v1';
+export const API_BASE_URL = import.meta.env.DEV
+  ? '/api/v1'
+  : 'https://hvac-backend.azurewebsites.net/api/v1';
 
 class ApiService {
   getAuthHeaders() {
@@ -24,7 +26,12 @@ class ApiService {
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(data.error || data.message || 'Request failed');
+        if (response.status === 401 && endpoint !== '/auth/login'
+            && config.headers.Authorization === this.getAuthHeaders().Authorization) {
+          localStorage.removeItem('access_token');
+          window.location.replace('/login?next=' + encodeURIComponent(window.location.pathname));
+        }
+        throw new Error(data.message || data.error || 'Request failed');
       }
 
       return data;
