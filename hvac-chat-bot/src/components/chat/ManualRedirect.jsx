@@ -7,10 +7,6 @@ export default function ManualRedirect() {
   const [status, setStatus] = useState('Opening PDF…');
   useEffect(() => {
     let active = true;
-    if (!localStorage.getItem('access_token')) {
-      window.location.replace('/login?next=' + encodeURIComponent(window.location.pathname));
-      return;
-    }
     api.request(`/messages/${encodeURIComponent(messageId)}/sources/${encodeURIComponent(sourceId)}/link`)
       .then(({ url }) => { if (active) window.location.replace(url); })
       .catch(error => { if (active) setStatus(error.message); });

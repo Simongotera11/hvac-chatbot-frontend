@@ -1,59 +1,29 @@
-export const API_BASE_URL = import.meta.env.DEV
-  ? '/api/v1'
-  : 'https://hvac-backend.azurewebsites.net/api/v1';
+import { supabase } from './auth';
+
+export const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || '/api/v1').replace(/\/$/, '');
 
 class ApiService {
-  getAuthHeaders() {
-    const token = localStorage.getItem('access_token');
-    return {
-      'Content-Type': 'application/json',
-      ...(token && { 'Authorization': `Bearer ${token}` })
-    };
-  }
-
   async request(endpoint, options = {}) {
-    const url = `${API_BASE_URL}${endpoint}`;
-    const config = {
+    const { data: { session }, error } = await supabase.auth.getSession();
+    if (error || !session) throw new Error('Please sign in again.');
+    const response = await fetch(API_BASE_URL + endpoint, {
       ...options,
       headers: {
-        ...this.getAuthHeaders(),
+        'Content-Type': 'application/json',
         ...options.headers,
+        Authorization: 'Bearer ' + session.access_token,
       },
-    };
-
-    try {
-      const response = await fetch(url, config);
-      const data = await response.json();
-
-      if (!response.ok) {
-        if (response.status === 401 && endpoint !== '/auth/login'
-            && config.headers.Authorization === this.getAuthHeaders().Authorization) {
-          localStorage.removeItem('access_token');
-          window.location.replace('/login?next=' + encodeURIComponent(window.location.pathname));
-        }
-        throw new Error(data.message || data.error || 'Request failed');
-      }
-
-      return data;
-    } catch (error) {
-      console.error('API request failed:', error);
-      throw error;
+    });
+    // Never retry a paid request or sign out a newer session on a late response.
+    const { data: { session: current } } = await supabase.auth.getSession();
+    if (current?.user.id !== session.user.id) throw new Error('Account changed.');
+    if (response.status === 401 && current.access_token === session.access_token) {
+      await supabase.auth.signOut({ scope: 'local' });
+      throw new Error('Please sign in again.');
     }
-  }
-
-  // Auth endpoints
-  async register(email, password) {
-    return this.request('/users/', {
-      method: 'POST',
-      body: JSON.stringify({ email, password }),
-    });
-  }
-
-  async login(email, password) {
-    return this.request('/auth/login', {
-      method: 'POST',
-      body: JSON.stringify({ email, password }),
-    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.message || data.error || 'Request failed');
+    return data;
   }
 
   // Chat endpoints

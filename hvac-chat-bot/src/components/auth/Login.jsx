@@ -1,17 +1,18 @@
 import { useState } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { Lock, Mail, AlertCircle } from 'lucide-react';
-import api from '../../services/api';
-import { useAuth } from '../../context/useAuth';
+import { clearPreviousSession, hasVerifiedEmail, supabase } from '../../services/auth';
+import ResendVerification from './ResendVerification';
 
 export default function Login() {
   const [email, setEmail] = useState('');
+  const [pendingEmail, setPendingEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const navigate = useNavigate();
   const [params] = useSearchParams();
-  const { login } = useAuth();
+  const { state } = useLocation();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -19,8 +20,18 @@ export default function Login() {
     setIsLoading(true);
 
     try {
-      const response = await api.login(email, password);
-      login(response.access_token);
+      await clearPreviousSession();
+      const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+      if (error?.code === 'email_not_confirmed' || (!error && !hasVerifiedEmail(data.user))) {
+        if (data.session) await clearPreviousSession();
+        setPendingEmail(email.trim());
+        setError('Verify your email before signing in. Open the confirmation link in your inbox.');
+        return;
+      }
+      if (error) {
+        setPendingEmail('');
+        throw error;
+      }
       const next = params.get('next') || '';
       navigate(/^\/manual\/[a-f0-9-]{36}\/\d+$/i.test(next) ? next : '/chat', { replace: true });
     } catch (err) {
@@ -42,6 +53,11 @@ export default function Login() {
             <p className="text-gray-600 mt-2">Sign in to your HVAC Assistant account</p>
           </div>
 
+          {state?.passwordUpdated && !error && (
+            <p role="status" className="mb-4 rounded-lg bg-green-50 p-3 text-sm text-green-800">
+              Password updated. Youâ€™ve been signed out on all devices. Sign in with your new password.
+            </p>
+          )}
           {error && (
             <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-lg flex items-center text-red-800 text-sm">
               <AlertCircle className="w-4 h-4 mr-2 flex-shrink-0" />
@@ -49,7 +65,8 @@ export default function Login() {
             </div>
           )}
 
-          <div className="space-y-4">
+          {pendingEmail && <ResendVerification email={pendingEmail} />}
+          <form className="space-y-4" onSubmit={handleSubmit}>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
                 Email Address
@@ -59,7 +76,11 @@ export default function Login() {
                 <input
                   type="email"
                   value={email}
-                  onChange={(e) => setEmail(e.target.value)}
+                  onChange={(e) => {
+                    setEmail(e.target.value);
+                    setPendingEmail('');
+                    setError('');
+                  }}
                   placeholder="you@example.com"
                   className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                   required
@@ -77,7 +98,7 @@ export default function Login() {
                   type="password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="••••••••"
+                  placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢"
                   className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                   required
                 />
@@ -85,13 +106,14 @@ export default function Login() {
             </div>
 
             <button
-              onClick={handleSubmit}
+              type="submit"
               disabled={isLoading || !email || !password}
               className="w-full py-2 px-4 bg-blue-600 text-white rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
             >
               {isLoading ? 'Signing in...' : 'Sign In'}
             </button>
-          </div>
+          </form>
+          <Link to="/forgot-password" className="block mt-4 text-sm text-blue-600">Forgot password?</Link>
 
           <div className="mt-6 text-center text-sm text-gray-600">
             Don't have an account?{' '}

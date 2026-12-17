@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import AnswerSources, { AnswerText } from './AnswerSources';
 import { useState, useEffect, useRef } from 'react';
 import { Bot, Send, Loader2, Plus, MessageSquare, Trash2, LogOut } from 'lucide-react';
@@ -160,6 +161,7 @@ export default function ChatInterface() {
         </div>
 
         <div className="p-4 border-t border-gray-700">
+          <Link to="/account" className="block rounded-lg py-2 text-center text-sm text-white hover:bg-gray-800">Account settings</Link>
           <button
             onClick={logout}
             className="w-full flex items-center justify-center space-x-2 text-red-400 hover:bg-gray-800 px-4 py-2 rounded-lg transition-colors"
