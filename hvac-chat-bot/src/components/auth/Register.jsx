@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Lock, Mail, AlertCircle, CheckCircle } from 'lucide-react';
-import api from '../../services/api';
+import { clearPreviousSession, supabase, redirectTo } from '../../services/auth';
 
 export default function Register() {
   const [email, setEmail] = useState('');
@@ -21,18 +21,21 @@ export default function Register() {
       return;
     }
 
-    if (password.length < 6) {
-      setError('Password must be at least 6 characters');
+    if (password.length < 8) {
+      setError('Password must be at least 8 characters');
       return;
     }
 
     setIsLoading(true);
 
     try {
-      await api.register(email, password);
-      navigate('/login', { 
-        state: { message: 'Account created successfully! Please log in.' } 
+      await clearPreviousSession();
+      const { data, error } = await supabase.auth.signUp({
+        email, password, options: { emailRedirectTo: redirectTo('/verified') },
       });
+      if (error) throw error;
+      if (data.session) await clearPreviousSession();
+      navigate('/check-email', { replace: true, state: { email: email.trim() } });
     } catch (err) {
       setError(err.message || 'Registration failed');
     } finally {
@@ -87,7 +90,7 @@ export default function Register() {
                   type="password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="••••••••"
+                  placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢"
                   className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                   required
                 />
@@ -104,7 +107,7 @@ export default function Register() {
                   type="password"
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
-                  placeholder="••••••••"
+                  placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢"
                   className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                   required
                 />

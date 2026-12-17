@@ -1,16 +1,13 @@
-# React + Vite
+# HVAC Assistant
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Use Node 22.12+ and run `npm ci` here. Start Supabase and Flask in the backend checkout first. Add missing entries from [.env.example](.env.example) to `.env.local`. Use the local CLI publishable key, never the secret or service role key. Run `npm run dev` and open http://localhost:5173. Vite proxies /api to LOCAL_API_URL.
 
-Currently, two official plugins are available:
+## Account flows
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+React uses one Supabase client for PKCE, session restoration and token refresh. Open verification and recovery links in the browser that requested them. Allowlist the exact frontend URLs ending in `/verified` and `/reset-password`. Enable email confirmation, both email change confirmations, and current-password validation for ordinary password changes. Set the minimum password length to 8. Deploy the backend's delete-account Edge Function with FRONTEND_URL equal to this site's origin.
 
-## React Compiler
+Test registration, verification, logout, recovery, refresh, and a private manual link while signed out. Confirm a second user cannot see the first user's sessions. Use disposable data to test deletion. An unsuccessful request to /ask is never automatically replayed.
 
-The React Compiler is not enabled on this template. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Deployment
 
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+Run `npm run lint` and `npm run build`. Azure Static Web Apps uses repository variables VITE_SUPABASE_URL, VITE_SUPABASE_PUBLISHABLE_KEY and VITE_API_BASE_URL on main. Use the HTTPS Flask base URL including /api/v1. Pull request builds use STAGING_SUPABASE_URL, STAGING_SUPABASE_PUBLISHABLE_KEY and STAGING_API_BASE_URL. Set the frontend origin in Flask and Supabase for each environment. Configure the staging redirect allowlist before testing a preview. Use the same Supabase project as Flask and its database in each environment.

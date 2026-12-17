@@ -1,12 +1,13 @@
-import { Navigate } from 'react-router-dom';
+import { Fragment } from 'react';
+import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/useAuth';
 
 export default function ProtectedRoute({ children }) {
-  const { isAuthenticated } = useAuth();
-
-  if (!isAuthenticated) {
-    return <Navigate to="/login" replace />;
+  const { user } = useAuth();
+  const { pathname } = useLocation();
+  if (!user) {
+    const next = pathname.startsWith('/manual/') ? '?next=' + encodeURIComponent(pathname) : '';
+    return <Navigate to={'/login' + next} replace />;
   }
-
-  return children;
+  return <Fragment key={user.id}>{children}</Fragment>;
 }
